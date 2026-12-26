@@ -1,4 +1,5 @@
 #include "Curve.h"
+#include <cmath>
 
 Curve::Curve()
 : _steps(100)
@@ -29,17 +30,18 @@ void Curve::add_node(const Vector& node)
 {
 	_nodes.push_back(node);
 
-	
-
 	if(_nodes.size()==1)
 	{
 		_distances.push_back(0);
 	}
 	else
 	{
-		int new_node_index=_nodes.size() - 1;
-
-		double segment_distance=(_nodes[new_node_index] - _nodes[new_node_index-1]).length();
-		_distances.push_back(segment_distance + _distances[new_node_index-1]);
+		const size_t prev_index = _nodes.size() - 2;
+		const Vector& prev = _nodes[prev_index];
+		const double dx = node.x - prev.x;
+		const double dy = node.y - prev.y;
+		const double dz = node.z - prev.z;
+		const double segment_distance = std::sqrt(dx * dx + dy * dy + dz * dz);
+		_distances.push_back(segment_distance + _distances[prev_index]);
 	}
 }
